@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mega Quiz IA - 20 Domande a Tempo</title>
+    <style>
+        /* CSS per un look moderno e accattivante (circa 150+ righe di CSS) */
+        
+        /* 1. Reset e Base */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f8ff; /* Azzurro Chiaro */
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
+        }
+        .quiz-container {
+            width: 100%;
+            max-width: 750px;
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            border: 5px solid #007bff;
+        }
+        
+        /* 2. Header e Titoli */
+        h1 {
+            color: #007bff; /* Blu Vigoroso */
+            margin-bottom: 10px;
+            font-size: 2.2em;
+        }
+        h2 {
+            color: #28a745;
+            margin-top: 5px;
+        }
+        
+        /* 3. Interfaccia Iniziale e Pulsanti */
+        #quiz-intro p {
+            font-size: 1.1em;
+            margin-bottom: 25px;
+            color: #555;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            font-weight: bold;
+            margin: 5px;
+        }
+        #start-button {
+            background-color: #28a745; /* Verde per Start */
+            color: white;
+            box-shadow: 0 4px 0 #1e7e34;
+        }
+        #start-button:hover {
+            background-color: #1e7e34;
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #1e7e34;
+        }
+        
+        /* 4. Barra di Stato */
+        #status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            margin-bottom: 20px;
+            border-bottom: 2px dashed #ccc;
+        }
+        #punteggio, #timer {
+            font-size: 1.3em;
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+        #punteggio {
+            color: #007bff;
+            background-color: #e6f0ff;
+        }
+        #timer {
+            color: #dc3545; /* Rosso per il tempo */
+            background-color: #ffeff1;
+        }
+
+        /* 5. Progress Bar */
+        #progress-container {
+            width: 100%;
+            background-color: #e9ecef;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            height: 15px;
+            overflow: hidden;
+        }
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: #ffc107; /* Giallo/Oro per il progresso */
+            border-radius: 10px;
+            transition: width 0.3s ease-in-out;
+        }
+        
+        /* 6. Domanda e Opzioni */
+        .question-card {
+            display: none; 
+            animation: fadeIn 0.5s;
+            border: 2px solid #007bff;
+            background-color: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: left;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .question-card h3 {
+            margin-top: 0;
+            color: #333;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+        }
+        .options button {
+            display: flex; /* Flexbox per allineamento */
+            align-items: center;
+            width: 100%;
+            text-align: left;
+            padding: 15px 20px;
+            margin: 10px 0;
+            background-color: #e8f0fe;
+            color: #1a73e8;
+            border: 1px solid #c8dafc;
+        }
+        .options button:hover:not(:disabled) {
+            background-color: #d2e3fc;
+            border-color: #1a73e8;
+            transform: none;
+        }
+        .options button:disabled {
+            cursor: default;
+        }
+
+        /* 7. Feedback e Navigazione */
+        .feedback-box {
+            min-height: 70px;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            display: none;
+            text-align: center;
+            font-size: 1.1em;
+        }
+        .feedback-box.correct {
+            background-color: #d4edda; /* Verde chiaro */
+            color: #155724; /* Verde scuro */
+            border: 2px solid #c3e6cb;
+        }
+        .feedback-box.wrong {
+            background-color: #f8d7da; /* Rosso chiaro */
+            color: #721c24; /* Rosso scuro */
+            border: 2px solid #f5c6cb;
+        }
+        .navigation button {
+            background-color: #007bff;
+            color: white;
+            box-shadow: 0 3px 0 #0056b3;
+        }
+        .navigation button:hover:not(:disabled) {
+            background-color: #0056b3;
+            transform: translateY(1px);
+            box-shadow: 0 2px 0 #0056b3;
+        }
+        
+        /* 8. Riepilogo Finale */
+        .final-summary {
+            text-align: left;
+            margin-top: 20px;
+            border-top: 3px solid #007bff;
+            padding-top: 20px;
+        }
+        .final-summary h3 {
+            color: #007bff;
+            margin-bottom: 15px;
+        }
+        .final-summary p {
+            padding: 5px 0;
+            border-bottom: 1px dotted #eee;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <h1>🧠 Mega Quiz sull'Intelligenza Artificiale</h1>
+        <div id="quiz-intro" style="text-align: center;">
+            <p>Sei pronto per 20 domande a tempo? Hai 15 secondi per rispondere a ciascuna domanda. Dimostra di essere un PRO dell'IA!</p>
+            <button id="start-button" onclick="iniziaQuiz()">INIZIA SFIDA (20 Domande)</button>
+        </div>
+
+        <div id="quiz-content" style="display: none;">
+            
+            <div id="status-bar">
+                <div id="punteggio">Score: 0 / 20</div>
+                <div id="timer">Tempo: 15s</div>
+            </div>
+
+            <div id="progress-container">
+                <div id="progress-bar"></div>
+            </div>
+
+            <div id="domande-wrapper">
+                </div>
+            
+        </div>
+    </div>
+
+    <script>
+        // DATI DEL QUIZ: 20 Domande Elaborate (circa 200 righe di dati)
+        const quizData = [
+            {
+                domanda: "1. Qual è il ramo dell'IA che si concentra sulla capacità di un computer di 'vedere' e interpretare il mondo visivo?",
+                opzioni: { A: "Natural Language Processing (NLP)", B: "Computer Vision", C: "Deep Reinforcement Learning", D: "Data Mining" },
+                corretta: "B",
+                spiegazione: "La Computer Vision insegna alle macchine come riconoscere oggetti, volti e scene, essenziale per auto a guida autonoma e sicurezza."
+            },
+            {
+                domanda: "2. Cosa si intende per 'Algoritmo di Machine Learning'?",
+                opzioni: { A: "Un errore del sistema operativo.", B: "Una scatola nera che memorizza dati.", C: "Un set di regole che permette al computer di imparare dai dati.", D: "Un componente hardware nel processore." },
+                corretta: "C",
+                spiegazione: "L'algoritmo è la 'ricetta' logica che l'IA segue per analizzare i dati, trovare pattern e fare previsioni o prendere decisioni."
+            },
+            {
+                domanda: "3. Quale principio è alla base della 'Rete Neurale' (Neural Network)?",
+                opzioni: { A: "La struttura fisica di un chip di memoria.", B: "L'interconnessione dei neuroni nel cervello umano.", C: "Il modo in cui funziona l'Internet.", D: "La chimica dei semiconduttori." },
+                corretta: "B",
+                spiegazione: "Le reti neurali sono modelli matematici ispirati al cervello e sono la base del Deep Learning."
+            },
+            {
+                domanda: "4. Quale delle seguenti applicazioni NON è un esempio tipico di Intelligenza Artificiale?",
+                opzioni: { A: "Filtri anti-spam nelle email.", B: "Robot aspirapolvere (che pianificano il percorso).", C: "Calcolatrice scientifica per eseguire radici quadrate.", D: "Assistenti vocali come Alexa o Siri." },
+                corretta: "C",
+                spiegazione: "La calcolatrice scientifica segue istruzioni fisse (programmazione classica), non 'impara' né prende decisioni complesse basate sui dati."
+            },
+            {
+                domanda: "5. Se un modello di Machine Learning viene addestrato con un set di dati NON etichettato, si parla di:",
+                opzioni: { A: "Apprendimento Supervisionato", B: "Apprendimento per Rinforzo", C: "Apprendimento Non Supervisionato", D: "Regressione" },
+                corretta: "C",
+                spiegazione: "Nell'Apprendimento Non Supervisionato, l'algoritmo deve trovare da solo le strutture nascoste e raggruppare i dati (clustering) senza etichette predefinite."
+            },
+            {
+                domanda: "6. Chi è Alan Turing?",
+                opzioni: { A: "L'inventore di Internet.", B: "Il padre fondatore dell'informatica teorica e dell'IA.", C: "L'inventore della stampante 3D.", D: "Il creatore dei videogiochi." },
+                corretta: "B",
+                spiegazione: "Alan Turing ha formalizzato i concetti di algoritmo e calcolo e ideato il 'Test di Turing' per valutare l'intelligenza di una macchina."
+            },
+            {
+                domanda: "7. Qual è l'obiettivo principale del 'Deep Learning'?",
+                opzioni: { A: "Usare pochissimi strati neurali.", B: "Imparare rappresentazioni complesse usando reti neurali con molti strati.", C: "Lavorare solo con dati testuali.", D: "Creare IA solo per giochi da tavolo." },
+                corretta: "B",
+                spiegazione: "Il 'Deep' (profondo) si riferisce all'uso di molti strati (o livelli) di elaborazione nella rete neurale, permettendo di gestire compiti molto complessi come il riconoscimento di immagini avanzato."
+            },
+            {
+                domanda: "8. Cosa sono i 'Bias' (pregiudizi) nei sistemi di IA?",
+                opzioni: { A: "Un tipo di errore di programmazione inevitabile.", B: "La preferenza dell'IA per un certo linguaggio di programmazione.", C: "Tendenze ingiuste o errate riflesse nei dati di addestramento.", D: "La velocità massima di calcolo." },
+                corretta: "C",
+                spiegazione: "I pregiudizi (Bias) sono il riflesso di dati di addestramento imperfetti o discriminatori, portando l'IA a prendere decisioni ingiuste o sbagliate in contesti specifici."
+            },
+            {
+                domanda: "9. Qual è la caratteristica distintiva dell'Apprendimento per Rinforzo (Reinforcement Learning)?",
+                opzioni: { A: "L'apprendimento basato solo su etichette.", B: "L'apprendimento da ricompense e punizioni in un ambiente dinamico.", C: "L'apprendimento senza interazione con l'ambiente.", D: "L'uso di dati testuali." },
+                corretta: "B",
+                spiegazione: "Nel Reinforcement Learning, l'IA impara provando e sbagliando, massimizzando una ricompensa in un ambiente simulato o reale (usato, ad esempio, nei giochi e nella robotica)."
+            },
+            {
+                domanda: "10. Cosa si intende per 'Overfitting' in Machine Learning?",
+                opzioni: { A: "Il modello impara troppo poco dai dati.", B: "Il modello è troppo lento per funzionare.", C: "Il modello impara i dati di addestramento troppo bene, fallendo con dati nuovi.", D: "L'IA non usa abbastanza memoria." },
+                corretta: "C",
+                spiegazione: "L'Overfitting è quando l'IA 'memorizza' le specifiche del set di dati di addestramento invece di imparare i pattern generali, rendendola inutile per dati mai visti prima."
+            },
+            {
+                domanda: "11. Quale componente è essenziale per l'IA moderna e permette l'elaborazione parallela di grandi calcoli?",
+                opzioni: { A: "CPU (Central Processing Unit)", B: "HDD (Hard Disk Drive)", C: "GPU (Graphics Processing Unit)", D: "Stampante 3D" },
+                corretta: "C",
+                spiegazione: "Le GPU, originariamente create per la grafica, sono diventate cruciali per addestrare i modelli di Deep Learning grazie alla loro capacità di eseguire migliaia di calcoli contemporaneamente."
+            },
+            {
+                domanda: "12. Quale termine descrive l'IA attuale, focalizzata solo su un compito specifico (es. giocare a scacchi)?",
+                opzioni: { A: "Super AI", B: "General AI (IA Forte)", C: "Narrow AI (IA Debole)", D: "Sentient AI" },
+                corretta: "C",
+                spiegazione: "La Narrow AI (o IA Debole) è il tipo di intelligenza artificiale che domina oggi, eccellente in un campo ristretto (traduzione, riconoscimento vocale, ecc.)."
+            },
+            {
+                domanda: "13. In quale settore l'IA viene usata per analizzare radiografie e risonanze magnetiche?",
+                opzioni: { A: "Finanza", B: "Agricoltura", C: "Sanità (Diagnostica Medica)", D: "Edilizia" },
+                corretta: "C",
+                spiegazione: "La Computer Vision unita al Deep Learning aiuta i medici analizzando immagini mediche per individuare precocemente segni di malattie, come tumori."
+            },
+            {
+                domanda: "14. Cosa sono i 'Big Data' per l'Intelligenza Artificiale?",
+                opzioni: { A: "Solo dati relativi alla musica.", B: "Una quantità enorme di dati troppo complessa per essere elaborata dai metodi tradizionali.", C: "I dati di un singolo computer.", D: "Una nuova moneta digitale." },
+                corretta: "B",
+                spiegazione: "L'IA eccelle nell'elaborare i Big Data (Volume, Velocità e Varietà), ovvero insiemi di dati così grandi e veloci da richiedere strumenti avanzati."
+            },
+            {
+                domanda: "15. Quale concetto valuta la capacità di una macchina di esibire un comportamento intelligente indistinguibile da quello umano?",
+                opzioni: { A: "Legge di Moore", B: "Test di Turing", C: "Teoria del Caos", D: "Principio di Heisenberg" },
+                corretta: "B",
+                spiegazione: "Il Test di Turing, ideato da Alan Turing, propone che se un umano non riesce a distinguere se sta chattando con una macchina o un altro umano, allora la macchina può essere considerata 'intelligente'."
+            },
+            {
+                domanda: "16. Qual è il linguaggio di programmazione più popolare nel campo dell'Intelligenza Artificiale e Machine Learning?",
+                opzioni: { A: "HTML", B: "C++", C: "Java", D: "Python" },
+                corretta: "D",
+                spiegazione: "Python è il linguaggio dominante grazie alla sua sintassi chiara e all'enorme quantità di librerie dedicate all'IA e al Machine Learning (TensorFlow, PyTorch, Scikit-learn)."
+            },
+            {
+                domanda: "17. Cosa fanno gli algoritmi di 'Clustering' nell'Apprendimento Non Supervisionato?",
+                opzioni: { A: "Etichettano ogni singolo dato.", B: "Raggruppano dati simili tra loro senza etichette predefinite.", C: "Danno ricompense all'IA.", D: "Risolvono equazioni matematiche complesse." },
+                corretta: "B",
+                spiegazione: "Il Clustering è il processo di raggruppamento automatico di dati che condividono caratteristiche comuni (es. raggruppare i clienti in base al comportamento d'acquisto)."
+            },
+            {
+                domanda: "18. Quale tipo di IA è DeepMind di Google, che ha imparato a battere i campioni di Go e scacchi?",
+                opzioni: { A: "Apprendimento Supervisionato", B: "Robotics", C: "Apprendimento per Rinforzo", D: "Pattern Recognition" },
+                corretta: "C",
+                spiegazione: "I sistemi di DeepMind, come AlphaGo, usano il Reinforcement Learning (Rinforzo) per imparare dai risultati delle mosse precedenti e massimizzare la 'ricompensa' (la vittoria)."
+            },
+            {
+                domanda: "19. Qual è l'unità fondamentale di calcolo in una Rete Neurale?",
+                opzioni: { A: "Un chip RAM.", B: "Un transistor.", C: "Un Nodo (o Neurone) Artificiale.", D: "Un cavo Ethernet." },
+                corretta: "C",
+                spiegazione: "Il Nodo (o Neurone) Artificiale è l'elemento che riceve input, esegue un calcolo e produce un output, simulando il comportamento di un neurone biologico."
+            },
+            {
+                domanda: "20. L'IA che predice il prezzo di una casa basandosi su metri quadri, posizione e numero di stanze, esegue una:",
+                opzioni: { A: "Classificazione", B: "Regressione", C: "Generazione", D: "Sintesi Vocale" },
+                corretta: "B",
+                spiegazione: "La Regressione è un compito di Machine Learning Supervisionato che predice un valore continuo (un prezzo, una temperatura, una quantità), a differenza della Classificazione che predice una categoria (sì/no, gatto/cane)."
+            }
+        ];
+
+        // VARIABILI DI STATO GLOBALI (circa 15 righe)
+        let punteggio = 0;
+        let currentQuestionIndex = 0;
+        let risposteUtente = {}; 
+        const totalQuestions = quizData.length;
+        const TIME_PER_QUESTION = 15; // 15 secondi
+        let timerInterval;
+
+        // 1. FUNZIONI DI CONTROLLO DEL QUIZ (circa 80 righe)
+
+        function iniziaQuiz() {
+            // Messaggio personalizzato iniziale (come richiesto dalle istruzioni)
+            prompt("Benvenuto nel Mega Quiz IA! Inserisci il tuo nome per iniziare i 20 turni a tempo:");
+            
+            document.getElementById('quiz-intro').style.display = 'none';
+            document.getElementById('quiz-content').style.display = 'block';
+
+            caricaDomanda(currentQuestionIndex);
+        }
+
+        function caricaDomanda(index) {
+            // Interrompe il timer precedente se esiste
+            clearInterval(timerInterval); 
+            
+            const wrapper = document.getElementById('domande-wrapper');
+            wrapper.innerHTML = ''; // Pulisce la scheda precedente
+
+            if (index >= totalQuestions) {
+                risultatoFinale();
+                return;
+            }
+
+            const data = quizData[index];
+            document.getElementById('current-q-number').textContent = index + 1;
+            
+            // Costruisce il codice HTML per la scheda della domanda
+            const cardHtml = `
+                <div class="question-card" id="q-${index}" style="display: block;">
+                    <h3>${data.domanda}</h3>
+                    <div class="options">
+                        ${Object.keys(data.opzioni).map(key => `
+                            <button onclick="rispondi(${index}, '${key}', this)">${key}) ${data.opzioni[key]}</button>
+                        `).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="feedback-box"></div>
+                </div>
+                <div class="navigation" id="nav-${index}">
+                    <button onclick="prossimaDomanda()" disabled>Avanti &raquo;</button>
+                </div>
+            `;
+            wrapper.innerHTML = cardHtml;
+            
+            // Aggiorna la progress bar
+            const progress = (index / totalQuestions) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+
+            // Avvia il timer per la nuova domanda
+            avviaTimer();
+        }
+
+        function avviaTimer() {
+            let tempoRimanente = TIME_PER_QUESTION;
+            const timerDisplay = document.getElementById('timer');
+            timerDisplay.textContent = `Tempo: ${tempoRimanente}s`;
+            
+            timerInterval = setInterval(() => {
+                tempoRimanente--;
+                timerDisplay.textContent = `Tempo: ${tempoRimanente}s`;
+
+                if (tempoRimanente <= 0) {
+                    clearInterval(timerInterval);
+                    // Risposta non data per timeout
+                    gestisciRisposta(currentQuestionIndex, null); 
+                }
+            }, 1000);
+        }
+
+        // 2. FUNZIONI DI RISPOSTA E FEEDBACK (circa 100 righe)
+
+        function rispondi(index, rispostaUtenteLettera, bottoneCliccato) {
+            // Interrompe il timer appena l'utente clicca
+            clearInterval(timerInterval);
+            gestisciRisposta(index, rispostaUtenteLettera, bottoneCliccato);
+        }
+
+        function gestisciRisposta(index, rispostaUtenteLettera, bottoneCliccato = null) {
+            if (risposteUtente[index] !== undefined) return;
+
+            risposteUtente[index] = rispostaUtenteLettera;
+            const data = quizData[index];
+            const feedbackBox = document.getElementById(`feedback-${index}`);
+            const isCorrect = (rispostaUtenteLettera === data.corretta);
+            
+            // Disabilita tutti i bottoni e gestisce i colori
+            const optionsContainer = document.querySelector(`#q-${index} .options`);
+            optionsContainer.querySelectorAll('button').forEach(btn => {
+                btn.disabled = true;
+                if (bottoneCliccato && btn !== bottoneCliccato) {
+                    btn.style.opacity = 0.6; 
+                }
+            });
+
+            // Logica del punteggio e del feedback
+            if (rispostaUtenteLettera === null) {
+                feedbackBox.textContent = `⏰ TEMPO SCADUTO! La risposta corretta era ${data.corretta}. ${data.spiegazione}`;
+                feedbackBox.classList.add('wrong');
+                // Evidenzia solo la corretta
+                evidenziaCorretta(optionsContainer, data.corretta);
+            } else if (isCorrect) {
+                punteggio++;
+                feedbackBox.textContent = `✅ RISPOSTA ESATTA! Ottimo lavoro! ${data.spiegazione}`;
+                feedbackBox.classList.add('correct');
+                bottoneCliccato.style.backgroundColor = '#28a745'; // Verde
+                bottoneCliccato.style.color = 'white';
+            } else {
+                feedbackBox.textContent = `❌ SBAGLIATO! La risposta corretta era ${data.corretta}. ${data.spiegazione}`;
+                feedbackBox.classList.add('wrong');
+                bottoneCliccato.style.backgroundColor = '#dc3545'; // Rosso
+                bottoneCliccato.style.color = 'white';
+
+                // Evidenzia la corretta
+                evidenziaCorretta(optionsContainer, data.corretta);
+            }
+            
+            feedbackBox.style.display = 'block';
+            document.getElementById('punteggio').textContent = `Score: ${punteggio} / ${totalQuestions}`;
+            
+            // Abilita il pulsante "Avanti"
+            const nextButton = document.querySelector(`#nav-${index} button`);
+            if (nextButton) {
+                // Modifica il testo all'ultima domanda
+                if (index === totalQuestions - 1) {
+                    nextButton.textContent = "VEDI RISULTATO FINALE!";
+                }
+                nextButton.disabled = false;
+            }
+        }
+        
+        function evidenziaCorretta(optionsContainer, correttaLettera) {
+            optionsContainer.querySelectorAll('button').forEach(btn => {
+                if (btn.textContent.startsWith(correttaLettera + ')')) {
+                     btn.style.border = '3px solid #007bff'; // Bordo Blu per la corretta
+                }
+            });
+        }
+
+
+        function prossimaDomanda() {
+            currentQuestionIndex++;
+            caricaDomanda(currentQuestionIndex);
+        }
+
+
+        // 3. FUNZIONE RISULTATO FINALE (circa 60 righe)
+
+        function risultatoFinale() {
+            clearInterval(timerInterval); // Assicurati che il timer sia fermo
+            
+            document.getElementById('quiz-content').style.display = 'none';
+
+            let messaggio = "";
+            let emoji = "";
+
+            // Logica per valutare il livello
+            if (punteggio === totalQuestions) {
+                emoji = "👑";
+                messaggio = `FANTASTICO! Hai fatto il punteggio pieno (${punteggio}/${totalQuestions})! Sei un ${emoji} **Mago Assoluto** dell'Intelligenza Artificiale!`;
+            } else if (punteggio >= 16) {
+                emoji = "🌟";
+                messaggio = `STREPITOSO! ${punteggio}/${totalQuestions}. Sei un **Vero Esperto**! Continua così.`;
+            } else if (punteggio >= 10) {
+                emoji = "👍";
+                messaggio = `BUON LAVORO! ${punteggio}/${totalQuestions}. Le basi le hai! Sei **sopra la media**!`;
+            } else {
+                emoji = "💡";
+                messaggio = `CI SIAMO QUASI! ${punteggio}/${totalQuestions}. Sei un **Principiante Curioso**, ma con potenziale!`;
+            }
+
+            // Messaggio finale personalizzato tramite alert()
+            alert(`${emoji} RISULTATO FINALE: ${punteggio}/${totalQuestions}\n\n${messaggio}`);
+            
+            // Generazione del riepilogo finale nell'interfaccia
+            const finaleHtml = `
+                <h2>🎉 Mega Quiz Terminato!</h2>
+                <h2 style="color:#28a745;">Livello: ${emoji} ${messaggio.substring(messaggio.indexOf('**'), messaggio.lastIndexOf('**') + 2)}</h2>
+                <div style="background-color: #ffc107; padding: 15px; border-radius: 8px; margin: 20px 0;">
+                    <span style="font-size: 1.5em; font-weight: bold;">Punteggio Finale: ${punteggio} su ${totalQuestions}</span>
+                </div>
+                
+                <div class="final-summary">
+                    <h3>🔍 Riepilogo Domande e Risposte:</h3>
+                    ${quizData.map((q, i) => {
+                        const userResp = risposteUtente[i];
+                        const isCorrect = userResp === q.corretta;
+                        const userAnswerText = userResp ? `${userResp}) ${q.opzioni[userResp]}` : 'TEMPO SCADUTO / Non Risposto';
+                        const correctText = `${q.corretta}) ${q.opzioni[q.corretta]}`;
+                        
+                        return `
+                            <p style="color: ${isCorrect ? '#007bff' : '#dc3545'};">
+                                <strong>D${i + 1}:</strong> ${q.domanda.substring(3, 50)}...<br>
+                                &nbsp;&nbsp;&nbsp; La tua scelta: **${userAnswerText}** ${isCorrect ? '✅' : '❌'}<br>
+                                &nbsp;&nbsp;&nbsp; Risposta esatta: ${correctText}
+                            </p>
+                        `;
+                    }).join('')}
+                </div>
+                
+                <button onclick="window.location.reload()" style="margin-top: 30px; background-color: #007bff; color: white;">Ricomincia la Sfida</button>
+            `;
+
+            document.getElementById('domande-wrapper').innerHTML = finaleHtml;
+            document.getElementById('quiz-intro').style.display = 'block'; 
+            document.getElementById('start-button').style.display = 'none';
+        }
+    </script>
+
+</body>
+</html>
+// DATI DEL QUIZ: 20 Domande Elaborate (circa 200 righe di dati)
+        const quizData = [
+            {
+                domanda: "1. Qual è il ramo dell'IA che si concentra sulla capacità di un computer di 'vedere' e interpretare il mondo visivo?",
+                opzioni: { A: "Natural Language Processing (NLP)", B: "Computer Vision", C: "Deep Reinforcement Learning", D: "Data Mining" },
+                corretta: "B",
+                spiegazione: "La Computer Vision insegna alle macchine come riconoscere oggetti, volti e scene, essenziale per auto a guida autonoma e sicurezza."
+            },
+            {
+                domanda: "2. Cosa si intende per 'Algoritmo di Machine Learning'?",
+                opzioni: { A: "Un errore del sistema operativo.", B: "Una scatola nera che memorizza dati.", C: "Un set di regole che permette al computer di imparare dai dati.", D: "Un componente hardware nel processore." },
+                corretta: "C",
+                spiegazione: "L'algoritmo è la 'ricetta' logica che l'IA segue per analizzare i dati, trovare pattern e fare previsioni o prendere decisioni."
+            },
+            // ... (Continua fino alla Domanda 19)
+            {
+                domanda: "20. L'IA che predice il prezzo di una casa basandosi su metri quadri, posizione e numero di stanze, esegue una:",
+                opzioni: { A: "Classificazione", B: "Regressione", C: "Generazione", D: "Sintesi Vocale" },
+                corretta: "B",
+                spiegazione: "La Regressione è un compito di Machine Learning Supervisionato che predice un valore continuo..."
+            }
+        ];
+        // ... (Il resto della logica JavaScript continua qui sotto)
